@@ -1,0 +1,9 @@
+{
+  "name": "kapa-retail-functional-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start:backend": "cd backend && npm start"
+  },
+  "description": "KAPA Retail full-stack functional prototype"
+}

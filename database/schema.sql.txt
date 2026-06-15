@@ -1,0 +1,78 @@
+CREATE DATABASE IF NOT EXISTS kapa_retail_db;
+USE kapa_retail_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin','manager','analyst','viewer') NOT NULL DEFAULT 'viewer',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS dashboard_kpis (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  screen VARCHAR(40) NOT NULL,
+  label VARCHAR(100) NOT NULL,
+  value VARCHAR(50) NOT NULL,
+  delta VARCHAR(50) NOT NULL,
+  note VARCHAR(160) NOT NULL,
+  status ENUM('up','down','watch') NOT NULL DEFAULT 'watch',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_dashboard_kpis_screen (screen),
+  UNIQUE KEY uq_dashboard_kpi (screen, label)
+);
+
+CREATE TABLE IF NOT EXISTS inventory_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_name VARCHAR(160) NOT NULL,
+  category VARCHAR(100) NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  status ENUM('Available','Low Stock','Out of Stock','Overstock') NOT NULL DEFAULT 'Available',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_inventory_search (product_name, category, status),
+  UNIQUE KEY uq_inventory_product_category (product_name, category)
+);
+
+INSERT IGNORE INTO users (id, name, email, password_hash, role, is_active) VALUES
+(1, 'Admin User', 'admin@kapa.com', '$2b$10$gs6Ec51lA32PAPM8WMP1xeHKIAX/o1atcm59HLtfiSeua1OV5.4fm', 'admin', 1),
+(2, 'Store Manager', 'manager@kapa.com', '$2b$10$gs6Ec51lA32PAPM8WMP1xeHKIAX/o1atcm59HLtfiSeua1OV5.4fm', 'manager', 1),
+(3, 'Retail Analyst', 'analyst@kapa.com', '$2b$10$gs6Ec51lA32PAPM8WMP1xeHKIAX/o1atcm59HLtfiSeua1OV5.4fm', 'analyst', 1),
+(4, 'Store Viewer', 'viewer@kapa.com', '$2b$10$gs6Ec51lA32PAPM8WMP1xeHKIAX/o1atcm59HLtfiSeua1OV5.4fm', 'viewer', 1);
+
+UPDATE users
+SET password_hash = '$2b$10$gs6Ec51lA32PAPM8WMP1xeHKIAX/o1atcm59HLtfiSeua1OV5.4fm',
+    is_active = 1
+WHERE email IN ('admin@kapa.com', 'manager@kapa.com', 'analyst@kapa.com', 'viewer@kapa.com');
+
+INSERT IGNORE INTO dashboard_kpis (screen, label, value, delta, note, status) VALUES
+('ceo', 'Revenue', '$1.42B', '+8.6%', 'vs. last quarter', 'up'),
+('ceo', 'Profit margin', '31.4%', '+1.8 pts', 'mix and markdown control', 'up'),
+('ceo', 'Store growth', '6.9%', '+2.1 pts', 'same-store sales', 'up'),
+('ceo', 'Customer satisfaction', '87.2', '-1.4 pts', 'availability drag', 'down'),
+('ceo', 'Inventory turnover', '13.1x', '+0.6x', 'rolling 12 months', 'up'),
+('store', 'Daily visitors', '184.6K', '+7.2%', 'today vs. baseline', 'up'),
+('store', 'Conversion rate', '38.4%', '+2.6 pts', 'assisted selling lift', 'up'),
+('store', 'Average basket', '$46.20', '-$1.80', 'promo mix effect', 'down'),
+('store', 'Revenue per store', '$312K', '+5.1%', 'daily average', 'up'),
+('inventory', 'Inventory health', '82.5', '-3.2 pts', 'availability pressure', 'down'),
+('inventory', 'Days of supply', '24.8', '+1.1 days', 'network average', 'watch'),
+('inventory', 'Stock-out risk', '14.6%', '+4.2 pts', 'next 7 days', 'down'),
+('inventory', 'Overstock risk', '9.8%', '-1.7 pts', 'markdown exposure', 'up'),
+('inventory', 'Dead inventory', '$18.4M', '-$2.1M', 'aged over 120 days', 'up'),
+('supply', 'OTIF delivery', '92.4%', '+2.7 pts', 'on-time in-full', 'up'),
+('supply', 'Forecast accuracy', '91.8%', '+4.1 pts', 'weekly SKU/store', 'up'),
+('pricing', 'Promo ROI', '3.7x', '+0.6x', 'active campaigns', 'up'),
+('pricing', 'Markdown leakage', '$4.2M', '-$860K', 'vs. baseline', 'up');
+
+INSERT IGNORE INTO inventory_items (product_name, category, stock, price, status) VALUES
+('Fresh Berries Family Pack', 'Fresh Grocery', 320, 6.99, 'Available'),
+('Wireless Phone Charger', 'Electronics', 42, 19.99, 'Low Stock'),
+('Flat Pack Shelving Unit', 'Home Furniture', 11300, 79.00, 'Overstock'),
+('Denim Straight Fit Jeans', 'Apparel', 58, 44.50, 'Low Stock'),
+('Outdoor Patio Chair', 'Seasonal', 38400, 29.99, 'Overstock'),
+('Small Kitchen Blender', 'Appliances', 16900, 54.99, 'Overstock'),
+('Leafy Greens Bundle', 'Fresh Grocery', 0, 3.49, 'Out of Stock');

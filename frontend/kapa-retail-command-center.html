@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAPA Retail Command Center</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-2: #eef3f8;
+      --ink: #1b2430;
+      --muted: #667085;
+      --line: #d9e1ea;
+      --brand: #126c6a;
+      --brand-2: #0d9488;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --violet: #7c3aed;
+      --shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #13202b;
+      color: #dbe5ee;
+      padding: 18px 14px;
+      border-right: 1px solid #1f3444;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-lockup {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #16a34a, #0d9488 55%, #2563eb);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .brand-text strong {
+      display: block;
+      color: #ffffff;
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: #9fb1c3;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+      margin-top: 18px;
+    }
+
+    .nav button {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #cbd8e4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav button:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .nav button.active {
+      background: #ffffff;
+      color: #102030;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .workspace {
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      background: rgba(245, 247, 251, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .subhead {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .persona-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+
+    .persona-control label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    select {
+      min-width: 220px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 36px 0 12px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      box-shadow: 0 1px 0 rgba(16, 24, 40, 0.04);
+    }
+
+    main {
+      padding: 20px 24px 32px;
+    }
+
+    .screen {
+      display: none;
+      gap: 16px;
+    }
+
+    .screen.active {
+      display: grid;
+    }
+
+    .screen-title {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 2px;
+    }
+
+    .screen-title h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .screen-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 760px;
+    }
+
+    .focus-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .focus-item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      min-height: 68px;
+      box-shadow: 0 1px 0 rgba(16, 24, 40, 0.03);
+    }
+
+    .focus-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .focus-item strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card,
+    .panel,
+    .alert,
+    .insight {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 0 rgba(16, 24, 40, 0.03);
+    }
+
+    .kpi-card {
+      padding: 14px;
+      min-height: 118px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 27px;
+      line-height: 1;
+      font-weight: 850;
+    }
+
+    .kpi-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      align-items: center;
+    }
+
+    .delta {
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .delta.up {
+      color: var(--green);
+    }
+
+    .delta.down {
+      color: var(--red);
+    }
+
+    .delta.watch {
+      color: var(--amber);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .panel-note {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 99px;
+      background: var(--panel-2);
+      color: #344054;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .chart {
+      width: 100%;
+      height: 248px;
+      display: block;
+    }
+
+    .small-chart {
+      height: 188px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475467;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .insights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .insight {
+      padding: 14px;
+      min-height: 112px;
+    }
+
+    .insight strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .insight p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .alerts {
+      display: grid;
+      gap: 10px;
+    }
+
+    .alert {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 10px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      box-shadow: none;
+    }
+
+    .alert-pin {
+      width: 10px;
+      height: 40px;
+      border-radius: 99px;
+      background: var(--amber);
+    }
+
+    .alert.red .alert-pin {
+      background: var(--red);
+    }
+
+    .alert.green .alert-pin {
+      background: var(--green);
+    }
+
+    .alert-title {
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .alert-copy {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: 130px repeat(4, 1fr);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .heatmap div {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      border-right: 1px solid rgba(255, 255, 255, 0.6);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .heatmap .head,
+    .heatmap .rowhead {
+      background: #f8fafc;
+      color: #475467;
+    }
+
+    .risk-low {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .risk-mid {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .risk-high {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .keyword-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .keyword {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 9px 12px;
+      background: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .keyword.good {
+      color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .keyword.warn {
+      color: var(--amber);
+      background: #fffbeb;
+    }
+
+    .keyword.risk {
+      color: var(--red);
+      background: #fef2f2;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+    }
+
+    .metric-box span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .metric-box strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 22px;
+    }
+
+    .mobile-menu {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+    }
+
+    .auth-card {
+      width: min(440px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .auth-card input, .auth-card select, .crud-field {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn.danger {
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    .status-line {
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-line.error { color: var(--red); }
+    .status-line.ok { color: var(--green); }
+
+    .user-chip {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(160px, 1fr));
+      }
+
+      .focus-strip,
+      .insights,
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        z-index: 20;
+        left: 0;
+        top: 0;
+        transform: translateX(-102%);
+        transition: transform 160ms ease;
+        width: 248px;
+      }
+
+      body.nav-open .sidebar {
+        transform: translateX(0);
+      }
+
+      .mobile-menu {
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .topbar {
+        align-items: start;
+        flex-wrap: wrap;
+        padding: 12px 14px;
+      }
+
+      .topbar-left {
+        display: flex;
+        gap: 10px;
+        min-width: 0;
+        flex: 1 1 100%;
+      }
+
+      .topbar-left > div {
+        min-width: 0;
+      }
+
+      h1 {
+        overflow-wrap: anywhere;
+      }
+
+      .persona-control {
+        width: 100%;
+        align-items: center;
+        flex-direction: row;
+        gap: 10px;
+      }
+
+      select {
+        min-width: 0;
+        width: 100%;
+        flex: 1 1 auto;
+      }
+
+      main {
+        padding: 16px 14px 24px;
+      }
+
+      .screen-title {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid,
+      .focus-strip,
+      .insights,
+      .grid-3,
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .heatmap {
+        grid-template-columns: 92px repeat(4, minmax(72px, 1fr));
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-screen" id="authScreen">
+    <form class="auth-card" id="authForm">
+      <div class="brand-lockup" style="height:auto;border-bottom:0;padding:0;color:#102030;">
+        <div class="brand-mark">K</div>
+        <div class="brand-text"><strong style="color:#102030;">KAPA Retail</strong><span>Functional prototype login</span></div>
+      </div>
+      <div class="status-line" id="authStatus">Use admin@kapa.com / Password@123 for admin access.</div>
+      <input id="authName" placeholder="Name for registration" style="display:none;" />
+      <input id="authEmail" type="email" placeholder="Email" required />
+      <input id="authPassword" type="password" placeholder="Password" required />
+      <select id="authRole" style="display:none;">
+        <option value="viewer">Viewer</option>
+        <option value="analyst">Analyst</option>
+        <option value="manager">Manager</option>
+      </select>
+      <div class="action-row">
+        <button class="btn primary" id="authSubmit" type="submit">Login</button>
+        <button class="btn" id="authToggle" type="button">Create account</button>
+      </div>
+    </form>
+  </section>
+  <div class="shell" id="appShell" style="display:none;">
+    <aside class="sidebar" aria-label="Dashboard navigation">
+      <div class="brand-lockup">
+        <div class="brand-mark">K</div>
+        <div class="brand-text">
+          <strong>KAPA</strong>
+          <span>Retail command center</span>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">=</button>
+          <div>
+            <h1>KAPA Retail Command Center</h1>
+            <div class="subhead" id="headerSubtitle">Executive performance, risk, and AI action planning</div>
+          </div>
+        </div>
+        <div class="persona-control">
+          <span class="user-chip" id="userChip"></span>
+          <button class="btn" id="logoutBtn" type="button">Logout</button>
+        </div>
+      </header>
+
+      <main id="app"></main>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:5000/api";
+    let authMode = "login";
+    let authToken = localStorage.getItem("kapaToken") || "";
+    let currentUser = JSON.parse(localStorage.getItem("kapaUser") || "null");
+    let inventoryItems = [];
+    let users = [];
+    let editingInventoryId = null;
+
+    async function api(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Request failed");
+      return data;
+    }
+
+    const personaLens = {
+      ceo: {
+        title: "Retail CEO",
+        objective: "Increase revenue",
+        cost: "Reduce costs",
+        profitability: "Improve profitability",
+        sales: "$1.42B",
+        trends: "+8.6% revenue trend",
+        store: "Top quartile stores +11.8%",
+        margin: "31.4% profit margin"
+      },
+      store: {
+        title: "Store manager",
+        objective: "Lift conversion",
+        cost: "Reduce checkout friction",
+        profitability: "Protect local margin",
+        sales: "$4.8M",
+        trends: "+5.2% weekly sales",
+        store: "Store 118 leading region",
+        margin: "28.2% local margin"
+      },
+      inventory: {
+        title: "Inventory Manager",
+        objective: "Prevent stock-outs",
+        cost: "Reduce excess stock",
+        profitability: "Free working capital",
+        sales: "$382M",
+        trends: "+6.9% demand signal",
+        store: "94 stores below ideal cover",
+        margin: "13.1 turns per year"
+      },
+      supply: {
+        title: "Supply Chain Manager",
+        objective: "Improve OTIF",
+        cost: "Lower transport cost",
+        profitability: "Stabilize fulfillment",
+        sales: "$612M",
+        trends: "91.8% forecast accuracy",
+        store: "42 late inbound loads",
+        margin: "8.4% logistics cost ratio"
+      },
+      pricing: {
+        title: "Pricing Manager",
+        objective: "Increase revenue",
+        cost: "Reduce markdown leakage",
+        profitability: "Improve promo ROI",
+        sales: "$228M promo sales",
+        trends: "+12.5% campaign lift",
+        store: "Zara urban stores +9.1%",
+        margin: "3.7x promotion ROI"
+      }
+    };
+
+    const screens = [
+      {
+        id: "ceo",
+        nav: "Retail CEO",
+        title: "Retail CEO Dashboard",
+        subtitle: "Strategic overview across Walmart-scale grocery, IKEA home, Zara fashion, and Amazon Fresh fulfillment patterns.",
+        kpis: [
+          ["Revenue", "$1.42B", "+8.6%", "vs. last quarter", "up"],
+          ["Profit margin", "31.4%", "+1.8 pts", "mix and markdown control", "up"],
+          ["Store growth", "6.9%", "+2.1 pts", "same-store sales", "up"],
+          ["Customer satisfaction", "87.2", "-1.4 pts", "availability drag", "down"],
+          ["Inventory turnover", "13.1x", "+0.6x", "rolling 12 months", "up"]
+        ],
+        charts: [
+          {
+            title: "Growth and margin impact",
+            note: "Revenue, profit margin, and satisfaction trend",
+            type: "line",
+            series: [
+              { name: "Revenue", color: "#126c6a", values: [82, 86, 88, 91, 95, 99, 106, 112] },
+              { name: "Profit margin", color: "#16a34a", values: [28, 28.5, 29, 29.4, 30.1, 30.6, 31.1, 31.4] },
+              { name: "Satisfaction", color: "#2563eb", values: [84, 85, 86, 88, 88, 87, 86, 87] }
+            ]
+          },
+          {
+            title: "Predictive demand forecast",
+            note: "AI forecast by retail format",
+            type: "bar",
+            labels: ["Grocery", "Home", "Fashion", "Fresh", "Marketplace"],
+            values: [92, 76, 84, 88, 95],
+            colors: ["#126c6a", "#2563eb", "#16a34a", "#d97706", "#7c3aed"]
+          }
+        ],
+        insights: [
+          ["AI revenue action", "Shift regional media spend to fresh grocery and fashion basics; both segments show high conversion and low markdown exposure."],
+          ["Inventory shortage signal", "Electronics accessories and fresh produce have the highest stock-out sensitivity for this week."],
+          ["Profitability recommendation", "Hold discount depth on fast-moving private label SKUs and redirect promotions to slower seasonal categories."]
+        ],
+        alerts: [
+          ["red", "Shortage risk in 94 stores", "Fresh produce fill rate may fall below 92% by Friday without expedited replenishment.", "Act"],
+          ["amber", "Customer satisfaction dip", "Availability and checkout comments are reducing NPS in high-traffic urban stores.", "Review"],
+          ["green", "Margin expansion path", "AI identifies $18.6M incremental margin from markdown precision and freight consolidation.", "Track"]
+        ]
+      },
+      {
+        id: "store",
+        nav: "Store operations",
+        title: "Store Operations Dashboard",
+        subtitle: "Daily execution view for traffic, conversion, basket health, checkout flow, and store-by-store performance.",
+        kpis: [
+          ["Daily visitors", "184.6K", "+7.2%", "today vs. baseline", "up"],
+          ["Conversion rate", "38.4%", "+2.6 pts", "assisted selling lift", "up"],
+          ["Average basket", "$46.20", "-$1.80", "promo mix effect", "down"],
+          ["Revenue per store", "$312K", "+5.1%", "daily average", "up"],
+          ["Forecast demand", "91.7%", "+3.4 pts", "model confidence", "up"]
+        ],
+        storeTable: [
+          ["Walmart Supercenter 118", "$612K", "30.8%", "89", "High demand in fresh and pharmacy"],
+          ["IKEA Burbank", "$428K", "34.2%", "91", "Bedroom systems outperforming plan"],
+          ["Zara SoHo", "$386K", "35.7%", "86", "Denim replenishment risk"],
+          ["Amazon Fresh Irvine", "$294K", "27.9%", "83", "Checkout wait risk after 5 PM"]
+        ],
+        checkout: [
+          ["Average wait time", "4.8 min", "Target below 4.0"],
+          ["Longest queue", "11 carts", "Peak between 5 PM and 6 PM"],
+          ["Self checkout usage", "62%", "Up 9 pts this week"]
+        ],
+        charts: [
+          {
+            title: "Store traffic analytics",
+            note: "Visitors and conversion by daypart",
+            type: "line",
+            series: [
+              { name: "Visitors", color: "#2563eb", values: [42, 55, 81, 94, 122, 116, 84] },
+              { name: "Conversion", color: "#16a34a", values: [28, 31, 33, 35, 38, 37, 34] }
+            ]
+          },
+          {
+            title: "Basket forecast by department",
+            note: "Expected demand lift",
+            type: "bar",
+            labels: ["Fresh", "Apparel", "Home", "Beauty", "Electronics"],
+            values: [88, 74, 69, 72, 81],
+            colors: ["#16a34a", "#7c3aed", "#126c6a", "#d97706", "#2563eb"]
+          }
+        ],
+        insights: [
+          ["AI staffing action", "Add two front-end associates during the 5 PM rush at Amazon Fresh Irvine to recover 1.3 pts of conversion."],
+          ["Sales opportunity", "Bundle bedroom storage with mattress purchases at IKEA locations; attach rate is 18% below peer stores."],
+          ["Shortage detection", "Zara SoHo denim sizes 28-32 will stock out within 36 hours at current sales velocity."]
+        ],
+        alerts: [
+          ["amber", "Checkout wait above threshold", "Four stores are above the 4 minute service target during evening peaks.", "Dispatch"],
+          ["red", "Store 118 produce availability", "Bananas, berries, and leafy greens need replenishment before tomorrow morning.", "Prioritize"]
+        ]
+      },
+      {
+        id: "inventory",
+        nav: "Inventory management",
+        title: "Inventory Management Dashboard",
+        subtitle: "Prevent stock-outs and overstocking with category risk scoring, days of supply, and capital release actions.",
+        kpis: [
+          ["Inventory health", "82.5", "-3.2 pts", "availability pressure", "down"],
+          ["Days of supply", "24.8", "+1.1 days", "network average", "watch"],
+          ["Stock-out risk", "14.6%", "+4.2 pts", "next 7 days", "down"],
+          ["Overstock risk", "9.8%", "-1.7 pts", "markdown exposure", "up"],
+          ["Dead inventory", "$18.4M", "-$2.1M", "aged over 120 days", "up"]
+        ],
+        heatmap: [
+          ["Electronics", "Mid", "High", "High", "Mid"],
+          ["Seasonal", "Low", "Mid", "High", "High"],
+          ["Toys", "Low", "Mid", "Mid", "High"]
+        ],
+        overstock: [
+          ["Outdoor seasonal", "38,400", "$2.8M", "Move to markdown ladder"],
+          ["Small kitchen appliances", "16,900", "$1.4M", "Transfer to online channel"],
+          ["Kids toys", "24,700", "$1.1M", "Bundle with loyalty offers"],
+          ["Flat-pack shelving", "11,300", "$930K", "Shift to high-velocity stores"]
+        ],
+        charts: [
+          {
+            title: "Stock-out forecast",
+            note: "Risk level by category",
+            type: "bar",
+            labels: ["Electronics", "Seasonal", "Toys", "Fresh", "Apparel"],
+            values: [82, 76, 64, 89, 58],
+            colors: ["#dc2626", "#d97706", "#d97706", "#dc2626", "#16a34a"]
+          },
+          {
+            title: "Inventory turnover trend",
+            note: "Turns by month",
+            type: "line",
+            series: [
+              { name: "Turnover", color: "#126c6a", values: [10.8, 11.2, 11.7, 12.1, 12.4, 12.8, 13.1] },
+              { name: "Target", color: "#2563eb", values: [11.5, 11.5, 11.8, 12.0, 12.4, 12.8, 13.0] }
+            ]
+          }
+        ],
+        insights: [
+          ["AI transfer plan", "Move 11,300 shelving units from slower suburban stores to high-traffic IKEA urban pickup locations."],
+          ["Shortage detection", "Electronics accessories show a 79% probability of weekend stock-out in 31 stores."],
+          ["Capital release", "Markdown seasonal outdoor goods in two waves to free $2.8M without creating margin shock."]
+        ],
+        alerts: [
+          ["red", "Fresh and electronics shortage risk", "Expedite replenishment for top 40 SKUs with high demand elasticity.", "Expedite"],
+          ["amber", "Seasonal overstock window", "Weather-driven demand is weakening for outdoor categories.", "Reprice"]
+        ]
+      },
+      {
+        id: "supply",
+        nav: "Supply chain",
+        title: "Supply Chain Dashboard",
+        subtitle: "Supplier, logistics, warehouse, and live shipment monitoring for resilient retail execution.",
+        kpis: [
+          ["Supplier OTIF", "93.6%", "-2.8 pts", "late ASN impact", "down"],
+          ["Shipment delays", "42", "+11", "active exceptions", "down"],
+          ["Warehouse utilization", "86.5%", "+4.4 pts", "near constraint", "watch"],
+          ["Transportation cost", "$0.71/mi", "-$0.04", "route optimization", "up"],
+          ["Forecast accuracy", "91.8%", "+3.1 pts", "AI demand model", "up"]
+        ],
+        shipments: [
+          ["PO-77841 Fresh Northeast", "Delayed", "Produce vendor", "ETA slips 9 hours"],
+          ["PO-88213 Apparel West", "On time", "Zara DC", "Cross-dock ready"],
+          ["PO-69102 Home Midwest", "At risk", "IKEA supplier", "Warehouse slot conflict"],
+          ["PO-55418 Grocery South", "On time", "Amazon Fresh", "Cold chain stable"]
+        ],
+        charts: [
+          {
+            title: "Supply chain action impact",
+            note: "Before and after AI routing actions",
+            type: "bar",
+            labels: ["OTIF", "Delay reduction", "Cost saving", "Fill rate", "Accuracy"],
+            values: [94, 72, 64, 91, 92],
+            colors: ["#126c6a", "#16a34a", "#2563eb", "#d97706", "#7c3aed"]
+          },
+          {
+            title: "Live shipment performance",
+            note: "Status counts by hour",
+            type: "line",
+            series: [
+              { name: "On time", color: "#16a34a", values: [138, 142, 144, 150, 151, 155, 158] },
+              { name: "At risk", color: "#d97706", values: [26, 28, 31, 29, 33, 35, 32] },
+              { name: "Delayed", color: "#dc2626", values: [18, 20, 22, 25, 23, 21, 19] }
+            ]
+          }
+        ],
+        insights: [
+          ["AI routing recommendation", "Consolidate Midwest home shipments into two fuller truckloads to lower cost per mile by 6.4%."],
+          ["Supplier alert", "Produce vendor OTIF is below service target for the third consecutive delivery cycle."],
+          ["Risk prevention", "Re-slot receiving windows at warehouse W-14 to avoid dock congestion by 3 PM."]
+        ],
+        alerts: [
+          ["red", "Cold-chain delay", "Fresh Northeast shipment requires alternate carrier or store fill rate drops below 91%.", "Resolve"],
+          ["amber", "Warehouse utilization near constraint", "W-14 utilization at 91% for bulky home goods.", "Re-slot"],
+          ["green", "Transport cost improvement", "AI route consolidation saves an estimated $420K this month.", "Monitor"]
+        ]
+      },
+      {
+        id: "cx",
+        nav: "Customer experience",
+        title: "Customer Experience Dashboard",
+        subtitle: "Measure satisfaction, sentiment, loyalty, complaints, and customer friction across physical and fresh commerce.",
+        kpis: [
+          ["NPS", "62", "-4", "availability complaints", "down"],
+          ["Customer sentiment", "78.5%", "-2.1 pts", "social and survey blend", "down"],
+          ["Complaint resolution", "18.6 hr", "-3.8 hr", "case cycle time", "up"],
+          ["Loyalty retention", "74.2%", "+2.4 pts", "monthly active members", "up"],
+          ["Forecast satisfaction", "81.1%", "+1.7 pts", "after service actions", "up"]
+        ],
+        keywords: [
+          ["fast checkout", "good"],
+          ["fresh produce", "warn"],
+          ["product availability", "risk"],
+          ["pricing", "warn"],
+          ["helpful associates", "good"],
+          ["online pickup", "good"],
+          ["shelf gaps", "risk"]
+        ],
+        complaints: [
+          ["Checkout delays", "3,842", "+18%", "Evening rush stores"],
+          ["Product availability", "5,116", "+24%", "Fresh and electronics"],
+          ["Pricing errors", "1,024", "-6%", "Shelf label mismatch"]
+        ],
+        charts: [
+          {
+            title: "Customer sentiment trend",
+            note: "Satisfaction, loyalty, and complaint recovery",
+            type: "line",
+            series: [
+              { name: "Sentiment", color: "#2563eb", values: [76, 78, 80, 82, 81, 79, 78] },
+              { name: "Loyalty", color: "#16a34a", values: [68, 69, 70, 72, 73, 74, 74] },
+              { name: "Resolution", color: "#126c6a", values: [61, 64, 66, 69, 72, 74, 76] }
+            ]
+          },
+          {
+            title: "Complaint volume by issue",
+            note: "Current weekly volume",
+            type: "bar",
+            labels: ["Availability", "Checkout", "Pricing", "Pickup", "Quality"],
+            values: [86, 68, 41, 36, 28],
+            colors: ["#dc2626", "#d97706", "#2563eb", "#126c6a", "#16a34a"]
+          }
+        ],
+        insights: [
+          ["AI service action", "Prioritize product availability outreach for loyalty members affected by cancelled fresh and electronics items."],
+          ["Checkout recommendation", "Open mobile POS lanes in the top 20 evening-rush stores to recover NPS within 10 days."],
+          ["Pricing risk", "Pricing error complaints are falling, but high-visibility grocery endcaps still need audit coverage."]
+        ],
+        alerts: [
+          ["red", "Availability sentiment risk", "The phrase product availability is now the top negative driver of NPS.", "Fix"],
+          ["amber", "Fresh produce quality variance", "Three regions show rising freshness complaints after supplier delays.", "Audit"]
+        ]
+      },
+      {
+        id: "pricing",
+        nav: "Pricing & promotion",
+        title: "Pricing & Promotion Dashboard",
+        subtitle: "Optimize price architecture, promotional ROI, elasticity, markdown timing, and campaign conversion.",
+        kpis: [
+          ["Promotion ROI", "3.7x", "+0.6x", "campaign portfolio", "up"],
+          ["Price elasticity", "1.42", "+0.08", "demand response", "up"],
+          ["Discount impact", "$42.8M", "+9.4%", "incremental sales", "up"],
+          ["Campaign conversion", "18.9%", "+3.2 pts", "loyalty audiences", "up"],
+          ["Markdown leakage", "$6.2M", "-$1.1M", "avoidance estimate", "up"]
+        ],
+        charts: [
+          {
+            title: "Pricing growth and margin impact",
+            note: "Promo revenue, margin, and conversion",
+            type: "line",
+            series: [
+              { name: "Promo revenue", color: "#7c3aed", values: [52, 57, 61, 66, 73, 79, 88] },
+              { name: "Margin", color: "#16a34a", values: [24, 25, 25.5, 26, 26.8, 27.3, 28] },
+              { name: "Conversion", color: "#2563eb", values: [12, 13, 14, 15.2, 16.8, 18.1, 18.9] }
+            ]
+          },
+          {
+            title: "Campaign forecast",
+            note: "Expected lift by campaign",
+            type: "bar",
+            labels: ["Fresh deals", "Home bundles", "Denim event", "Toys loyalty", "Private label"],
+            values: [78, 63, 71, 58, 84],
+            colors: ["#126c6a", "#2563eb", "#7c3aed", "#d97706", "#16a34a"]
+          }
+        ],
+        campaignTable: [
+          ["Fresh basket booster", "4.1x", "22.4%", "$12.8M", "Scale"],
+          ["IKEA room bundle", "3.3x", "14.8%", "$8.6M", "Keep"],
+          ["Zara denim weekend", "2.7x", "17.2%", "$6.1M", "Tune sizes"],
+          ["Toys loyalty offer", "2.1x", "9.6%", "$3.4M", "Constrain"]
+        ],
+        insights: [
+          ["AI price move", "Raise price by 2% on low-elastic private label staples in stores where competitor gap remains favorable."],
+          ["Promotion optimization", "Move discount dollars from toys loyalty to fresh basket booster for higher ROI and lower margin erosion."],
+          ["Forecast demand", "Denim campaign conversion will flatten without size replenishment in urban stores by Saturday."]
+        ],
+        alerts: [
+          ["amber", "Discount depth risk", "Three campaigns exceed margin guardrails in price-sensitive regions.", "Tune"],
+          ["green", "Revenue upside", "AI finds $7.9M revenue upside from localized price zones.", "Approve"]
+        ]
+      }
+    ];
+
+    const app = document.getElementById("app");
+    const nav = document.getElementById("nav");
+    const mobileMenu = document.getElementById("mobileMenu");
+    let activeScreen = "ceo";
+
+    const roleAccess = {
+      admin: {
+        screens: ["ceo", "store", "inventory", "supply", "cx", "pricing", "admin"],
+        landing: "ceo"
+      },
+      manager: {
+        screens: ["store", "inventory", "supply", "pricing"],
+        landing: "store"
+      },
+      analyst: {
+        screens: ["ceo", "inventory", "supply", "cx", "pricing"],
+        landing: "ceo"
+      },
+      viewer: {
+        screens: ["ceo"],
+        landing: "ceo"
+      }
+    };
+
+    function currentAccess() {
+      return roleAccess[currentUser?.role] || roleAccess.viewer;
+    }
+
+    function canAccessScreen(screenId) {
+      return currentAccess().screens.includes(screenId);
+    }
+
+    function visibleScreens() {
+      return screens.filter((screen) => canAccessScreen(screen.id));
+    }
+
+    function setLandingScreen() {
+      activeScreen = currentAccess().landing;
+    }
+
+    function activeLens() {
+      return personaLens[activeScreen] || personaLens[currentAccess().landing] || personaLens.ceo;
+    }
+
+    function moneyClass(value) {
+      if (value === "up") return "up";
+      if (value === "down") return "down";
+      return "watch";
+    }
+
+    function renderNav() {
+      const navScreens = currentUser?.role === "admin" ? [...visibleScreens(), { id: "admin", nav: "Admin panel" }] : visibleScreens();
+      nav.innerHTML = navScreens.map((screen) => `
+        <button type="button" class="${screen.id === activeScreen ? "active" : ""}" data-screen="${screen.id}">
+          <span class="nav-dot"></span>
+          <span>${screen.nav}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderFocusStrip() {
+      const lens = activeLens();
+      return `
+        <section class="focus-strip" aria-label="${lens.title} performance focus">
+          <div class="focus-item"><span>${lens.objective}</span><strong>${lens.sales}</strong></div>
+          <div class="focus-item"><span>${lens.cost}</span><strong>${lens.trends}</strong></div>
+          <div class="focus-item"><span>${lens.profitability}</span><strong>${lens.margin}</strong></div>
+          <div class="focus-item"><span>Store performance</span><strong>${lens.store}</strong></div>
+        </section>
+      `;
+    }
+
+    function renderKpis(kpis) {
+      return `
+        <section class="kpi-grid" aria-label="KPI cards">
+          ${kpis.map((kpi) => `
+            <article class="kpi-card">
+              <div class="kpi-label">${kpi[0]}</div>
+              <div class="kpi-value">${kpi[1]}</div>
+              <div class="kpi-meta">
+                <span>${kpi[3]}</span>
+                <span class="delta ${moneyClass(kpi[4])}">${kpi[2]}</span>
+              </div>
+            </article>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function panel(title, note, body, badge) {
+      return `
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>${title}</h3>
+              <p class="panel-note">${note || ""}</p>
+            </div>
+            ${badge ? `<span class="badge ${badge.className || ""}">${badge.text}</span>` : ""}
+          </div>
+          ${body}
+        </section>
+      `;
+    }
+
+    function renderChartPanel(chart, index, screenId) {
+      const id = `${screenId}-chart-${index}`;
+      return panel(chart.title, chart.note, `<canvas class="chart ${chart.type === "bar" ? "small-chart" : ""}" id="${id}"></canvas>`, { text: chart.type === "line" ? "Trend analysis" : "Predictive forecast", className: chart.type === "line" ? "green" : "amber" });
+    }
+
+    function renderInsights(insights) {
+      return `
+        <section class="insights" aria-label="AI insights">
+          ${insights.map((item) => `
+            <article class="insight">
+              <strong>${item[0]}</strong>
+              <p>${item[1]}</p>
+            </article>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderAlerts(alerts) {
+      return panel("Operational alerts", "Risk monitoring and recommended next action", `
+        <div class="alerts">
+          ${alerts.map((alert) => `
+            <div class="alert ${alert[0]}">
+              <span class="alert-pin"></span>
+              <div>
+                <div class="alert-title">${alert[1]}</div>
+                <div class="alert-copy">${alert[2]}</div>
+              </div>
+              <span class="badge ${alert[0]}">${alert[3]}</span>
+            </div>
+          `).join("")}
+        </div>
+      `, { text: "Live risk", className: "red" });
+    }
+
+    function renderGenericTable(title, note, headings, rows, badgeText) {
+      return panel(title, note, `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>${headings.map((h) => `<th>${h}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      `, { text: badgeText || "Table view", className: "green" });
+    }
+
+    function renderCheckout(items) {
+      return panel("Store checkout performance", "Queue flow, wait time, and self checkout adoption", `
+        <div class="checkout-grid">
+          ${items.map((item) => `
+            <div class="metric-box">
+              <span>${item[0]}</span>
+              <strong>${item[1]}</strong>
+              <div class="panel-note">${item[2]}</div>
+            </div>
+          `).join("")}
+        </div>
+      `, { text: "Execution" });
+    }
+
+    function renderHeatmap(data) {
+      const columns = ["Category", "Walmart", "IKEA", "Zara", "Amazon Fresh"];
+      const riskClass = (risk) => risk === "High" ? "risk-high" : risk === "Mid" ? "risk-mid" : "risk-low";
+      return panel("Inventory risk heatmap", "Categories at risk across major retail operating models", `
+        <div class="heatmap" role="table" aria-label="Inventory risk heatmap">
+          ${columns.map((col) => `<div class="head">${col}</div>`).join("")}
+          ${data.map((row) => `
+            <div class="rowhead">${row[0]}</div>
+            ${row.slice(1).map((risk) => `<div class="${riskClass(risk)}">${risk}</div>`).join("")}
+          `).join("")}
+        </div>
+      `, { text: "Risk map", className: "amber" });
+    }
+
+    function renderKeywords(keywords) {
+      return panel("Customer keywords", "Top words and phrases in surveys, reviews, social posts, and support tickets", `
+        <div class="keyword-cloud">
+          ${keywords.map((item) => `<span class="keyword ${item[1]}">${item[0]}</span>`).join("")}
+        </div>
+      `, { text: "Voice of customer", className: "green" });
+    }
+
+    function canEditInventory() {
+      return currentUser && ["admin", "manager"].includes(currentUser.role);
+    }
+
+    function renderInventoryCrud() {
+      if (activeScreen !== "inventory") return "";
+      const editAllowed = canEditInventory();
+      const rows = inventoryItems.map((item) => `
+        <tr>
+          <td>${item.product_name}</td><td>${item.category}</td><td>${item.stock}</td><td>$${Number(item.price).toFixed(2)}</td><td>${item.status}</td>
+          <td>${editAllowed ? `<button class="btn" onclick="editInventory(${item.id})">Edit</button> <button class="btn danger" onclick="deleteInventory(${item.id})">Delete</button>` : `<span class="panel-note">Read only</span>`}</td>
+        </tr>`).join("");
+      return panel("Inventory CRUD module", "Create, read, update, delete, search, and filter inventory records from MySQL", `
+        <div class="action-row" style="margin-bottom:12px;">
+          <input class="crud-field" style="max-width:260px;" id="inventorySearch" placeholder="Search product" oninput="loadInventory()" />
+          <select class="crud-field" style="max-width:220px;" id="inventoryCategory" onchange="loadInventory()"><option value="">All categories</option><option>Fresh Grocery</option><option>Electronics</option><option>Home Furniture</option><option>Apparel</option><option>Seasonal</option><option>Appliances</option></select>
+        </div>
+        ${editAllowed ? `<div class="form-grid">
+          <input class="crud-field" id="itemName" placeholder="Product name" />
+          <input class="crud-field" id="itemCategory" placeholder="Category" />
+          <input class="crud-field" id="itemStock" type="number" placeholder="Stock" />
+          <input class="crud-field" id="itemPrice" type="number" step="0.01" placeholder="Price" />
+          <select class="crud-field" id="itemStatus"><option>Available</option><option>Low Stock</option><option>Out of Stock</option><option>Overstock</option></select>
+        </div><div class="action-row"><button class="btn primary" onclick="saveInventory()">Save item</button><button class="btn" onclick="clearInventoryForm()">Clear</button><span class="status-line" id="inventoryStatus"></span></div>` : `<div class="status-line">Your role can view inventory but cannot change records.</div>`}
+        <div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows || `<tr><td colspan="6">No inventory records found.</td></tr>`}</tbody></table></div>
+      `, { text: "MySQL CRUD", className: "green" });
+    }
+
+    function renderAdminScreen() {
+      const rows = users.map((user) => `<tr>
+        <td>${user.name}</td><td>${user.email}</td><td><select class="crud-field" id="role-${user.id}"><option ${user.role==='admin'?'selected':''}>admin</option><option ${user.role==='manager'?'selected':''}>manager</option><option ${user.role==='analyst'?'selected':''}>analyst</option><option ${user.role==='viewer'?'selected':''}>viewer</option></select></td>
+        <td><select class="crud-field" id="active-${user.id}"><option value="1" ${user.is_active?'selected':''}>Active</option><option value="0" ${!user.is_active?'selected':''}>Inactive</option></select></td>
+        <td><button class="btn primary" onclick="updateUser(${user.id})">Update</button></td>
+      </tr>`).join("");
+      return `<section class="screen active" id="screen-admin"><div class="screen-title"><div><h2>Admin Panel</h2><p>View registered users, assign roles, and activate or deactivate accounts.</p></div><span class="badge green">Admin only</span></div>${panel("Registered users", "Role-based access control records from MySQL", `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows || `<tr><td colspan="5">No users found.</td></tr>`}</tbody></table></div>`, { text: "RBAC" })}</section>`;
+    }
+
+    function renderAccessDenied() {
+      return `<section class="screen active" id="screen-denied">
+        <div class="screen-title">
+          <div>
+            <h2>Access Denied</h2>
+            <p>Your ${currentUser?.role || "current"} role is not allowed to open this view.</p>
+          </div>
+          <span class="badge red">403</span>
+        </div>
+        ${panel("Protected view", "The sidebar only shows screens allowed for your login role.", `<button class="btn primary" onclick="setLandingScreen(); refreshData();">Go to my dashboard</button>`, { text: "RBAC" })}
+      </section>`;
+    }
+
+    function renderScreen(screen) {
+      let special = "";
+      if (screen.storeTable) {
+        special += `<div class="grid-2">
+          ${renderGenericTable("Store revenue, margin, and satisfaction", "Daily performance by selected store", ["Store", "Revenue", "Margin", "Satisfaction", "Risk signal"], screen.storeTable, "Store performance")}
+          ${renderCheckout(screen.checkout)}
+        </div>`;
+      }
+      if (screen.heatmap) {
+        special += `<div class="grid-2">
+          ${renderHeatmap(screen.heatmap)}
+          ${renderGenericTable("Overstock opportunities", "Category, excess units, and cost impact", ["Category", "Excess units", "Cost impact", "AI action"], screen.overstock, "Capital release")}
+        </div>`;
+      }
+      if (screen.shipments) {
+        special += renderGenericTable("Live shipment monitoring", "Shipment status before AI alerts", ["Shipment", "Status", "Network", "Business impact"], screen.shipments, "Shipment status");
+      }
+      if (screen.keywords) {
+        special += `<div class="grid-2">
+          ${renderKeywords(screen.keywords)}
+          ${renderGenericTable("Complaint tracking", "Issue, volume, trend, and affected operation", ["Issue", "Volume", "Trend", "Primary driver"], screen.complaints, "Complaints")}
+        </div>`;
+      }
+      if (screen.campaignTable) {
+        special += renderGenericTable("Campaign performance", "ROI, conversion, sales impact, and AI recommendation", ["Campaign", "ROI", "Conversion", "Sales impact", "Action"], screen.campaignTable, "Promotion mix");
+      }
+      special += renderInventoryCrud();
+
+      return `
+        <section class="screen ${screen.id === activeScreen ? "active" : ""}" id="screen-${screen.id}">
+          <div class="screen-title">
+            <div>
+              <h2>${screen.title}</h2>
+              <p>${screen.subtitle}</p>
+            </div>
+            <span class="badge green">AI command mode</span>
+          </div>
+          ${renderFocusStrip()}
+          ${renderKpis(screen.kpis)}
+          ${special}
+          <div class="grid-2">
+            ${screen.charts.map((chart, index) => renderChartPanel(chart, index, screen.id)).join("")}
+          </div>
+          ${renderInsights(screen.insights)}
+          ${renderAlerts(screen.alerts)}
+        </section>
+      `;
+    }
+
+    function drawLineChart(canvas, chart) {
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      const width = rect.width;
+      const height = rect.height;
+      const pad = { top: 18, right: 18, bottom: 34, left: 42 };
+      const all = chart.series.flatMap((s) => s.values);
+      const min = Math.min(...all) * 0.92;
+      const max = Math.max(...all) * 1.06;
+      const xStep = (width - pad.left - pad.right) / (chart.series[0].values.length - 1);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "#d9e1ea";
+      ctx.lineWidth = 1;
+      ctx.font = "11px Segoe UI, Arial";
+      ctx.fillStyle = "#667085";
+
+      for (let i = 0; i < 4; i++) {
+        const y = pad.top + ((height - pad.top - pad.bottom) * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+      }
+
+      chart.series.forEach((series) => {
+        ctx.strokeStyle = series.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        series.values.forEach((value, index) => {
+          const x = pad.left + index * xStep;
+          const y = pad.top + (1 - (value - min) / (max - min)) * (height - pad.top - pad.bottom);
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        series.values.forEach((value, index) => {
+          const x = pad.left + index * xStep;
+          const y = pad.top + (1 - (value - min) / (max - min)) * (height - pad.top - pad.bottom);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = series.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+      });
+
+      let legendX = pad.left;
+      chart.series.forEach((series) => {
+        ctx.fillStyle = series.color;
+        ctx.fillRect(legendX, height - 17, 10, 10);
+        ctx.fillStyle = "#344054";
+        ctx.fillText(series.name, legendX + 16, height - 8);
+        legendX += ctx.measureText(series.name).width + 46;
+      });
+    }
+
+    function drawBarChart(canvas, chart) {
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      const width = rect.width;
+      const height = rect.height;
+      const pad = { top: 16, right: 18, bottom: 38, left: 34 };
+      const max = Math.max(...chart.values) * 1.15;
+      const space = width - pad.left - pad.right;
+      const barW = Math.max(18, space / chart.values.length - 18);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "#d9e1ea";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        const y = pad.top + ((height - pad.top - pad.bottom) * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+      }
+
+      ctx.font = "11px Segoe UI, Arial";
+      chart.values.forEach((value, index) => {
+        const x = pad.left + index * (space / chart.values.length) + 8;
+        const barH = (value / max) * (height - pad.top - pad.bottom);
+        const y = height - pad.bottom - barH;
+        ctx.fillStyle = chart.colors[index % chart.colors.length];
+        roundRect(ctx, x, y, barW, barH, 6);
+        ctx.fill();
+        ctx.fillStyle = "#344054";
+        ctx.textAlign = "center";
+        ctx.fillText(String(value), x + barW / 2, y - 6);
+        ctx.fillStyle = "#667085";
+        const label = chart.labels[index];
+        const mobileLabel = label.split(" ")[0].replace("&", "").slice(0, 7);
+        const clipped = width < 420 ? mobileLabel : label.length > 11 ? label.slice(0, 10) + "." : label;
+        ctx.fillText(clipped, x + barW / 2, height - 12);
+      });
+      ctx.textAlign = "left";
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawCharts() {
+      const screen = screens.find((item) => item.id === activeScreen);
+      if (!screen) return;
+      screen.charts.forEach((chart, index) => {
+        const canvas = document.getElementById(`${activeScreen}-chart-${index}`);
+        if (!canvas) return;
+        if (chart.type === "line") drawLineChart(canvas, chart);
+        if (chart.type === "bar") drawBarChart(canvas, chart);
+      });
+    }
+
+    function render() {
+      renderNav();
+      if (!canAccessScreen(activeScreen)) {
+        app.innerHTML = renderAccessDenied();
+        document.getElementById("headerSubtitle").textContent = "Access is controlled by your logged-in role";
+      } else if (activeScreen === "admin") {
+        app.innerHTML = renderAdminScreen();
+      } else {
+        app.innerHTML = visibleScreens().map(renderScreen).join("");
+        const lens = activeLens();
+        document.getElementById("headerSubtitle").textContent = `${lens.title}: ${lens.objective}, ${lens.cost}, ${lens.profitability}`;
+        requestAnimationFrame(drawCharts);
+      }
+      document.getElementById("userChip").textContent = currentUser ? `${currentUser.name} (${currentUser.role})` : "";
+    }
+
+
+    async function loadKpis(screenId = activeScreen) {
+      try {
+        if (screenId === "admin" || !canAccessScreen(screenId)) return;
+        const data = await api(`/kpis/${screenId}`);
+        const screen = screens.find((item) => item.id === screenId);
+        if (screen && data.length) screen.kpis = data.map((k) => [k.label, k.value, k.delta, k.note, k.status]);
+      } catch (error) { console.warn(error.message); }
+    }
+
+    async function loadInventory() {
+      try {
+        const searchEl = document.getElementById("inventorySearch");
+        const catEl = document.getElementById("inventoryCategory");
+        const search = searchEl ? searchEl.value : "";
+        const category = catEl ? catEl.value : "";
+        inventoryItems = await api(`/inventory?search=${encodeURIComponent(search)}&category=${encodeURIComponent(category)}`);
+        render();
+        if (searchEl) document.getElementById("inventorySearch").value = search;
+        if (catEl) document.getElementById("inventoryCategory").value = category;
+      } catch (error) { console.warn(error.message); }
+    }
+
+    async function loadUsers() {
+      if (currentUser?.role !== "admin") return;
+      try { users = await api("/admin/users"); } catch (error) { console.warn(error.message); }
+    }
+
+    async function refreshData() {
+      if (!canAccessScreen(activeScreen)) {
+        render();
+        return;
+      }
+      await loadKpis(activeScreen);
+      if (activeScreen === "inventory") await loadInventory();
+      if (activeScreen === "admin") await loadUsers();
+      render();
+    }
+
+    function clearInventoryForm() { editingInventoryId = null; ["itemName","itemCategory","itemStock","itemPrice"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; }); }
+    function editInventory(id) {
+      const item = inventoryItems.find((x) => x.id === id); if (!item) return; editingInventoryId = id;
+      document.getElementById("itemName").value = item.product_name; document.getElementById("itemCategory").value = item.category; document.getElementById("itemStock").value = item.stock; document.getElementById("itemPrice").value = item.price; document.getElementById("itemStatus").value = item.status;
+    }
+    async function saveInventory() {
+      const payload = { product_name: itemName.value.trim(), category: itemCategory.value.trim(), stock: Number(itemStock.value), price: Number(itemPrice.value), status: itemStatus.value };
+      try {
+        await api(editingInventoryId ? `/inventory/${editingInventoryId}` : "/inventory", { method: editingInventoryId ? "PUT" : "POST", body: JSON.stringify(payload) });
+        clearInventoryForm(); await loadInventory();
+      } catch (error) { const el = document.getElementById("inventoryStatus"); if (el) { el.textContent = error.message; el.className = "status-line error"; } }
+    }
+    async function deleteInventory(id) { if (!confirm("Delete this inventory item?")) return; await api(`/inventory/${id}`, { method: "DELETE" }); await loadInventory(); }
+    async function updateUser(id) { await api(`/admin/users/${id}`, { method: "PUT", body: JSON.stringify({ role: document.getElementById(`role-${id}`).value, is_active: Number(document.getElementById(`active-${id}`).value) }) }); await loadUsers(); render(); }
+
+    function showApp() {
+      document.getElementById("authScreen").style.display = currentUser ? "none" : "grid";
+      document.getElementById("appShell").style.display = currentUser ? "grid" : "none";
+      if (currentUser) {
+        if (!canAccessScreen(activeScreen)) setLandingScreen();
+        refreshData();
+      }
+    }
+
+    nav.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-screen]");
+      if (!button) return;
+      activeScreen = button.dataset.screen;
+      document.body.classList.remove("nav-open");
+      refreshData();
+    });
+
+    mobileMenu.addEventListener("click", () => document.body.classList.toggle("nav-open"));
+    window.addEventListener("resize", () => requestAnimationFrame(drawCharts));
+    document.getElementById("logoutBtn").addEventListener("click", () => { localStorage.removeItem("kapaToken"); localStorage.removeItem("kapaUser"); authToken = ""; currentUser = null; activeScreen = "ceo"; showApp(); });
+    document.getElementById("authToggle").addEventListener("click", () => { authMode = authMode === "login" ? "register" : "login"; authName.style.display = authMode === "register" ? "block" : "none"; authRole.style.display = authMode === "register" ? "block" : "none"; authSubmit.textContent = authMode === "register" ? "Register" : "Login"; authToggle.textContent = authMode === "register" ? "Back to login" : "Create account"; authStatus.textContent = ""; });
+    document.getElementById("authForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      authStatus.className = "status-line"; authStatus.textContent = "";
+      try {
+        if (authMode === "register") {
+          await api("/auth/register", { method: "POST", body: JSON.stringify({ name: authName.value.trim(), email: authEmail.value.trim(), password: authPassword.value, role: authRole.value }) });
+          authMode = "login";
+          authName.style.display = "none"; authRole.style.display = "none"; authSubmit.textContent = "Login"; authToggle.textContent = "Create account";
+          authStatus.className = "status-line ok"; authStatus.textContent = "Registration successful. Login now."; return;
+        }
+        const data = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: authEmail.value.trim(), password: authPassword.value }) });
+        authToken = data.token; currentUser = data.user; setLandingScreen(); localStorage.setItem("kapaToken", authToken); localStorage.setItem("kapaUser", JSON.stringify(currentUser)); showApp();
+      } catch (error) { authStatus.className = "status-line error"; authStatus.textContent = error.message; }
+    });
+
+    showApp();
+  </script>
+</body>
+</html>
